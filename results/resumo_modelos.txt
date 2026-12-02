@@ -1,13 +1,20 @@
-=== RESULTADOS DA MODELAGEM (CONJUNTO DE TESTE: 54105 REGISTROS) ===
+=== RESULTADOS DA MODELAGEM (TREINO: 216416 | TESTE: 54105 REGISTROS) ===
 
-1. Comparação Geral entre os Modelos (Limiar padrão):
-| Modelo              |   Precisão |   Recall |   F1-Score |
-|:--------------------|-----------:|---------:|-----------:|
-| Regressão Logística |     0.2229 |   0.5685 |     0.3202 |
-| Árvore de Decisão   |     0.1924 |   0.6652 |     0.2984 |
-| SVM (Linear)        |     0.2227 |   0.5676 |     0.3198 |
+1. Comparação Geral entre os Modelos (Treino vs. Teste):
+| Modelo              |   F1 (Treino) |   Precisão (Teste) |   Recall (Teste) |   F1-Score (Teste) |
+|:--------------------|--------------:|-------------------:|-----------------:|-------------------:|
+| Regressão Logística |        0.3231 |             0.2229 |           0.5685 |             0.3202 |
+| Árvore de Decisão   |        0.3115 |             0.1924 |           0.6652 |             0.2984 |
+| SVM (Linear)        |        0.3231 |             0.2227 |           0.5676 |             0.3198 |
 
-2. Ajuste de Limiar de Decisão (Regressão Logística):
+2. Detalhamento das Matrizes de Confusão (Teste):
+| Modelo              |   Verdadeiros Negativos (VN) |   Falsos Positivos (FP) |   Falsos Negativos (FN) |   Verdadeiros Positivos (VP) |
+|:--------------------|-----------------------------:|------------------------:|------------------------:|-----------------------------:|
+| Regressão Logística |                        30475 |                   15706 |                    3419 |                         4505 |
+| Árvore de Decisão   |                        24051 |                   22130 |                    2653 |                         5271 |
+| SVM (Linear)        |                        30477 |                   15704 |                    3426 |                         4498 |
+
+3. Ajuste de Limiar de Decisão (Regressão Logística):
 |   Limiar (Threshold) |   Precisão |   Recall |   F1-Score |
 |---------------------:|-----------:|---------:|-----------:|
 |                 0.35 |     0.1609 |   0.9157 |     0.2737 |
@@ -16,7 +23,7 @@
 |                 0.55 |     0.2464 |   0.4489 |     0.3181 |
 |                 0.65 |     0.2966 |   0.2817 |     0.289  |
 
-3. Simulação de Fichas de Atletas (Regressão Logística):
+4. Simulação de Fichas de Atletas (Regressão Logística):
 | Perfil                                 | Sex   |   Age |   Height |   Weight | Sport         |   Prob. Medalha (%) | Classificação (Limiar 0.50)   |
 |:---------------------------------------|:------|------:|---------:|---------:|:--------------|--------------------:|:------------------------------|
 | Atleta A (Basquete - Biotipo Alto)     | M     |    26 |      205 |      102 | Basketball    |               68.76 | Medalhista (1)                |
@@ -26,7 +33,7 @@
 | Atleta E (Natação - Envergadura/Alto)  | M     |    23 |      196 |       88 | Swimming      |               51.92 | Medalhista (1)                |
 | Atleta F (Halterofilismo - Força/Peso) | M     |    27 |      175 |      115 | Weightlifting |               62.98 | Medalhista (1)                |
 
-4. Top 10 Atributos Mais Importantes (Árvore de Decisão):
+5. Top 10 Atributos Mais Importantes (Árvore de Decisão):
 | Atributo               |   Importância |
 |:-----------------------|--------------:|
 | Weight                 |     0.305913  |

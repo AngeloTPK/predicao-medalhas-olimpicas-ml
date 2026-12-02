@@ -1,4 +1,5 @@
 import os
+import json
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -6,10 +7,31 @@ load_dotenv()
 
 client = OpenAI(
     base_url="https://integrate.api.nvidia.com/v1",
-    api_key=os.environ.get("NVIDIA_API_KEY"),
+    api_key=os.environ.get("NVIDIA_API_KEY", "").strip(),
 )
 
 modelo = os.environ.get("MODELO_AULA", "nvidia/nemotron-3.5-lightning-30b-a3b")
+
+def chamar_llm(skill_system, prompt_usuario, temp=0.25):
+    completion = client.chat.completions.create(
+        model=modelo,
+        messages=[
+            {"role": "system", "content": skill_system},
+            {"role": "user", "content": prompt_usuario},
+        ],
+        temperature=temp,
+        max_tokens=4096,
+        extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+        stream=False,
+    )
+    return completion.choices[0].message.content
+
+# Carrega Skills e Dados
+with open("skills/scout_olimpico.md", "r", encoding="utf-8") as f:
+    skill_scout = f.read()
+
+with open("skills/artigo_sbc_latex.md", "r", encoding="utf-8") as f:
+    skill_latex = f.read()
 
 with open("results/resumo_eda.txt", "r", encoding="utf-8") as f:
     resumo_eda = f.read()
@@ -17,55 +39,50 @@ with open("results/resumo_eda.txt", "r", encoding="utf-8") as f:
 with open("results/resumo_modelos.txt", "r", encoding="utf-8") as f:
     resumo_modelos = f.read()
 
-contexto_dados = f"{resumo_eda}\n\n{resumo_modelos}"
+with open("results/simulacoes.json", "r", encoding="utf-8") as f:
+    simulacoes_json = f.read()
+
+# ETAPA A: Arquitetura ML -> JSON -> LLM (Aula 1)
+print("1/2 Executando Skill de Scout Olímpico sobre results/simulacoes.json...")
+parecer_atletas = chamar_llm(
+    skill_scout,
+    f"Analise os seguintes resultados gerados pelo classificador de Machine Learning:\n\n{simulacoes_json}",
+    temp=0.3
+)
+
+with open("results/parecer_llm_atletas.txt", "w", encoding="utf-8") as f:
+    f.write(parecer_atletas)
+print("Parecer técnico salvo em: results/parecer_llm_atletas.txt\n")
+
+# ETAPA B: Geração do Artigo Científico em LaTeX (Aula 3)
+contexto_dados = f"{resumo_eda}\n\n{resumo_modelos}\n\n=== PARECER INTERPRETATIVO GERADO PELA LLM (ML -> JSON -> LLM) ===\n{parecer_atletas}"
 
 secoes = {
     "01_resumo_e_introducao": """
-Escreva em sintaxe LaTeX pura (pronta para colar no template SBC, sem usar Markdown # ou **) as seções:
-1. O ambiente \\begin{resumo} ... \\end{resumo} (em português, com 150 a 200 palavras) e \\begin{abstract} ... \\end{abstract} (em inglês).
-2. A seção \\section{Introdução} completa (mínimo de 4 parágrafos bem desenvolvidos), contextualizando a evolução da biometria nos Jogos Olímpicos modernos, o problema de estimar o potencial competitivo de atletas a partir de atributos físicos (idade, altura, peso e gênero) e os objetivos específicos deste trabalho.
+Gere o ambiente \\begin{resumo}...\\end{resumo} (150-200 palavras), \\begin{abstract}...\\end{abstract} e a seção \\section{Introdução} (mínimo 4 parágrafos densos), contextualizando a evolução biométrica nos Jogos Olímpicos, o desafio do desbalanceamento de classes na predição de medalhas, a arquitetura híbrida combinando Machine Learning preditivo e Modelos de Linguagem (LLM) para interpretabilidade e os objetivos do estudo.
 """,
     "02_metodologia": """
-Escreva em sintaxe LaTeX pura (pronta para colar no template SBC, sem usar Markdown # ou **) a seção \\section{Metodologia e Base de Dados} completa (mínimo de 5 parágrafos detalhados), explicando:
-- A base de dados (120 years of Olympic history: athletes and results, com 271.116 registros brutos e 270.521 após limpeza).
-- O tratamento de valores ausentes (imputação pela mediana agrupada por modalidade e sexo) e a criação da variável-alvo binária (Target: 85,36% sem medalha e 14,64% medalhistas).
-- Como o pipeline diferencia as modalidades esportivas utilizando One-Hot Encoding nas 56 modalidades e padronização (StandardScaler) nas variáveis biométricas, evitando vazamento de dados na divisão estratificada (80% treino / 20% teste).
-- O funcionamento dos três modelos avaliados (Regressão Logística com class_weight='balanced' e ajuste de limiar, Árvore de Decisão e SVM Linear) e a justificativa matemática para priorizar Precisão, Recall e F1-Score em vez de acurácia simples.
+Gere a seção \\section{Metodologia e Arquitetura do Sistema} (mínimo 5 parágrafos detalhados). Explique a limpeza dos 271.116 registros para 270.521, a imputação por mediana agrupada (Sport, Sex), o One-Hot Encoding das modalidades (justificando por que um modelo global foi escolhido em vez de 56 modelos isolados), o StandardScaler, o split estratificado 80/20, os três algoritmos (Regressão Logística com class_weight='balanced' e ajuste de limiar, Árvore de Decisão com max_depth=12 e SVM Linear) e a camada de interpretabilidade via LLM consumindo a saída JSON do classificador. Inclua os ambientes \\begin{figure}[ht] para figures/01_distribuicao_target.png, figures/02_altura_modalidades.png e figures/03_evolucao_biometria.png.
 """,
     "03_resultados": """
-Escreva em sintaxe LaTeX pura (pronta para colar no template SBC, sem usar Markdown # ou **) a seção \\section{Resultados e Discussão} completa (mínimo de 6 parágrafos + tabelas LaTeX formatadas com \\begin{table}[ht] e \\begin{tabular}), analisando em profundidade TODOS os números reais fornecidos:
-- Tabela 1: Comparação geral entre Regressão Logística, Árvore de Decisão e SVM Linear (discutindo por que o Recall fica entre 56% e 66% enquanto a Precisão fica em torno de 19% a 22%).
-- Tabela 2: O impacto do ajuste de limiar de decisão (0.35 a 0.65) na Regressão Logística e o trade-off entre Precisão e Recall.
-- Tabela 3: Análise da simulação de fichas de atletas (Atletas A a F), demonstrando como o modelo diferencia biotipos entre Basquete, Ginástica, Natação e Halterofilismo.
-- A análise da importância das variáveis (Top 10 atributos da Árvore de Decisão).
+Gere a seção \\section{Resultados e Discussão} (mínimo 6 parágrafos profundos). Converta TODOS os dados numéricos do contexto em tabelas LaTeX formais (Tabela 1: Comparação Treino vs. Teste dos Modelos; Tabela 2: Matrizes de Confusão; Tabela 3: Variação de Limiar; Tabela 4: Simulação de Fichas A a F; Tabela 5: Top 10 Importância de Atributos). Inclua os ambientes \\begin{figure}[ht] para figures/04_comparacao_modelos.png, figures/05_matrizes_confusao.png e figures/06_importancia_variaveis.png. Discuta criticamente o trade-off Precisão vs. Recall, a diferença entre F1 de treino e teste (overfitting), a não linearidade entre esportes e como a camada LLM traduziu as probabilidades em recomendações práticas.
 """,
     "04_conclusao": """
-Escreva em sintaxe LaTeX pura (pronta para colar no template SBC, sem usar Markdown # ou **) a seção \\section{Conclusão e Trabalhos Futuros} completa (mínimo de 3 parágrafos), sintetizando os achados do estudo, discutindo as limitações inerentes à análise puramente biométrica (como fatores técnicos, psicológicos, investimento por país e esportes coletivos) e propondo melhorias futuras (como Random Forest, Gradient Boosting e variáveis socioeconômicas).
+Gere a seção \\section{Conclusão e Trabalhos Futuros} (mínimo 4 parágrafos), sintetizando os achados, apontando limitações metodológicas (ausência de variáveis técnicas, investimento nacional, esportes coletivos e o cuidado necessário com vazamento de dados na imputação pré-split) e propondo melhorias futuras (ensembles como Random Forest/XGBoost e validação cruzada).
 """
 }
 
-conteudo_final_tex = "% === CÓDIGO LATEX GERADO PARA O TEMPLATE SBC ===\n% Cole as seções abaixo dentro do corpo do seu arquivo .tex no Overleaf\n\n"
+conteudo_final_tex = "% === CÓDIGO LATEX GERADO VIA SKILL SBC ===\n\n"
 
+print("2/2 Executando Skill de Artigo Científico LaTeX...")
 for nome_secao, instrucao in secoes.items():
-    print(f"Gerando seção {nome_secao} em LaTeX...")
-    prompt = f"Dados experimentais reais do projeto:\n{contexto_dados}\n\nInstrução:\n{instrucao}\n\nIMPORTANTE: Use estritamente os números fornecidos. Não inclua blocos ```latex, retorne apenas o código LaTeX puro."
+    print(f" -> Gerando {nome_secao}...")
+    prompt = f"Dados experimentais reais:\n{contexto_dados}\n\nTarefa:\n{instrucao}"
+    texto_tex = chamar_llm(skill_latex, prompt, temp=0.2)
+    conteudo_final_tex += f"\n% --- {nome_secao.upper()} ---\n" + texto_tex + "\n"
 
-    completion = client.chat.completions.create(
-        model=modelo,
-        messages=[
-            {"role": "system", "content": "Você é um pesquisador acadêmico especialista em LaTeX e publicações da SBC (Sociedade Brasileira de Computação)."},
-            {"role": "user", "content": prompt},
-        ],
-        temperature=0.25,
-        max_tokens=4096,
-        extra_body={"chat_template_kwargs": {"enable_thinking": False}},
-        stream=False,
-    )
-    conteudo_final_tex += f"\n% --- {nome_secao.upper()} ---\n" + completion.choices[0].message.content + "\n"
-
-os.makedirs("results", exist_ok=True)
 caminho_tex = "results/artigo_sbc_conteudo.tex"
 with open(caminho_tex, "w", encoding="utf-8") as f:
     f.write(conteudo_final_tex)
 
-print(f"\nConcluído! Arquivo LaTeX completo salvo em: {caminho_tex}")
+print(f"\nConcluído! Arquivo LaTeX salvo em: {caminho_tex}")

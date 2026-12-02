@@ -1,0 +1,116 @@
+[
+  {
+    "perfil": "Atleta A (Basquete - Biotipo Alto)",
+    "entrada_atleta": {
+      "esporte": "Basketball",
+      "sexo": "M",
+      "idade": 26,
+      "altura_cm": 205.0,
+      "peso_kg": 102.0
+    },
+    "saida_ml": {
+      "probabilidade_medalha_pct": 68.76,
+      "classe_prevista": "Medalhista (1)"
+    },
+    "mediana_historica_campeoes": {
+      "idade": 25.0,
+      "altura_cm": 197.0,
+      "peso_kg": 92.0
+    }
+  },
+  {
+    "perfil": "Atleta B (Basquete - Baixa Estatura)",
+    "entrada_atleta": {
+      "esporte": "Basketball",
+      "sexo": "M",
+      "idade": 26,
+      "altura_cm": 168.0,
+      "peso_kg": 68.0
+    },
+    "saida_ml": {
+      "probabilidade_medalha_pct": 50.02,
+      "classe_prevista": "Medalhista (1)"
+    },
+    "mediana_historica_campeoes": {
+      "idade": 25.0,
+      "altura_cm": 197.0,
+      "peso_kg": 92.0
+    }
+  },
+  {
+    "perfil": "Atleta C (Ginástica - Biotipo Leve)",
+    "entrada_atleta": {
+      "esporte": "Gymnastics",
+      "sexo": "F",
+      "idade": 19,
+      "altura_cm": 154.0,
+      "peso_kg": 46.0
+    },
+    "saida_ml": {
+      "probabilidade_medalha_pct": 34.61,
+      "classe_prevista": "Não Medalhista (0)"
+    },
+    "mediana_historica_campeoes": {
+      "idade": 19.0,
+      "altura_cm": 157.0,
+      "peso_kg": 48.0
+    }
+  },
+  {
+    "perfil": "Atleta D (Ginástica - Alta/Pesada)",
+    "entrada_atleta": {
+      "esporte": "Gymnastics",
+      "sexo": "F",
+      "idade": 19,
+      "altura_cm": 182.0,
+      "peso_kg": 78.0
+    },
+    "saida_ml": {
+      "probabilidade_medalha_pct": 50.38,
+      "classe_prevista": "Medalhista (1)"
+    },
+    "mediana_historica_campeoes": {
+      "idade": 19.0,
+      "altura_cm": 157.0,
+      "peso_kg": 48.0
+    }
+  },
+  {
+    "perfil": "Atleta E (Natação - Envergadura/Alto)",
+    "entrada_atleta": {
+      "esporte": "Swimming",
+      "sexo": "M",
+      "idade": 23,
+      "altura_cm": 196.0,
+      "peso_kg": 88.0
+    },
+    "saida_ml": {
+      "probabilidade_medalha_pct": 51.92,
+      "classe_prevista": "Medalhista (1)"
+    },
+    "mediana_historica_campeoes": {
+      "idade": 21.0,
+      "altura_cm": 185.0,
+      "peso_kg": 78.0
+    }
+  },
+  {
+    "perfil": "Atleta F (Halterofilismo - Força/Peso)",
+    "entrada_atleta": {
+      "esporte": "Weightlifting",
+      "sexo": "M",
+      "idade": 27,
+      "altura_cm": 175.0,
+      "peso_kg": 115.0
+    },
+    "saida_ml": {
+      "probabilidade_medalha_pct": 62.98,
+      "classe_prevista": "Medalhista (1)"
+    },
+    "mediana_historica_campeoes": {
+      "idade": 25.0,
+      "altura_cm": 170.0,
+      "peso_kg": 76.0
+    }
+  }
+]
